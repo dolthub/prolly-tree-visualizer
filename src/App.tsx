@@ -286,21 +286,16 @@ function App() {
     const engine = engineRef.current;
     if (!engine || operationPendingRef.current) return;
     operationPendingRef.current = true;
-    resetTreeState();
-    setBusy(true);
     setError(undefined);
-    window.setTimeout(() => {
-      try {
-        const snapshot = operation(engine);
-        appendSnapshot(snapshot);
-        onComplete?.(snapshot);
-      } catch (cause) {
-        setError(cause instanceof Error ? cause.message : String(cause));
-      } finally {
-        operationPendingRef.current = false;
-        setBusy(false);
-      }
-    }, 20);
+    try {
+      const snapshot = operation(engine);
+      appendSnapshot(snapshot);
+      onComplete?.(snapshot);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      operationPendingRef.current = false;
+    }
   };
 
   const runGrowth = (operation: (engine: ProllyEngine) => GrowthResult) => {
